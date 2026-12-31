@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Watch &amp; Earn</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;color:#fff;text-align:center;
+font-family:system-ui,sans-serif;background:radial-gradient(circle at 20% 10%,#4c1d95,#0f172a 60%,#020617)}
+main{width:100%;max-width:360px;padding:28px 22px;border-radius:24px;background:#ffffff12;
+border:1px solid #ffffff22;box-shadow:0 20px 50px #0008}
+.ring{width:96px;height:96px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;font-size:42px;
+background:conic-gradient(#facc15,#ec4899,#6366f1,#facc15)}
+.ring span{width:82px;height:82px;border-radius:50%;background:#0f172a;display:grid;place-items:center}
+.busy .ring{animation:spin 1.4s linear infinite}.busy .ring span{animation:spin 1.4s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{margin:0 0 6px;font-size:24px}p{color:#cbd5e1;margin:0}
+ol{display:flex;gap:8px;list-style:none;padding:0;margin:22px 0}
+li{flex:1;padding:10px 4px;border-radius:12px;background:#ffffff10;font-size:13px;color:#94a3b8}
+.stats{display:flex;gap:10px;margin-top:20px}
+.stats div{flex:1;padding:12px;border-radius:14px;background:#ffffff10;font-size:12px;color:#94a3b8}
+.stats b{display:block;font-size:22px;color:#facc15}
+.bar{height:8px;margin-top:12px;border-radius:8px;background:#ffffff14;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#facc15,#ec4899);transition:width .8s}
+.tag{display:inline-block;margin-bottom:16px;padding:4px 12px;border-radius:20px;font-size:11px;letter-spacing:2px;
+color:#facc15;border:1px solid #facc1566}
+li.on{background:#22c55e33;color:#bbf7d0}
+button{width:100%;padding:16px;border:0;border-radius:16px;font-size:18px;font-weight:700;color:#fff;
+background:linear-gradient(90deg,#16a34a,#06b6d4)}
+button:disabled{opacity:.55}
+#msg{min-height:44px;margin-top:14px;font-size:14px}
+</style>
+</head>
+<body>
+<main id="card">
+  <div class="tag">★ PREMIUM REWARDS</div>
+  <div class="ring"><span>🪙</span></div>
+  <h1>Watch &amp; Earn</h1>
+  <p>Watch the full ad to get your coins.</p>
+  <div class="stats"><div><b id="reward">+?</b>Coins per ad</div><div><b id="today">–</b>Ads today</div></div>
+  <div class="bar"><i id="fill"></i></div>
+  <ol><li id="s1">1. Load</li><li id="s2">2. Watch</li><li id="s3">3. Reward</li></ol>
+  <button id="go">▶ Watch Ad</button>
+  <p id="msg" aria-live="polite"></p>
+</main>
+<script>
+var tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+var q = new URLSearchParams(location.search);
+function $(id) { return document.getElementById(id); }
+var reward = Number(q.get("r")) || 0, seen = Number(q.get("s")) || 0, limit = Number(q.get("l")) || 0;
+if (reward) $("reward").textContent = "+" + reward;
+if (limit) {
+  $("today").textContent = seen + " / " + limit;
+  setTimeout(function () { $("fill").style.width = Math.min(100, seen * 100 / limit) + "%"; }, 100);
+}
+function state(step, text, busy, label) {
+  [1, 2, 3].forEach(function (n) { $("s" + n).className = n <= step ? "on" : ""; });
+  $("msg").textContent = text;
+  $("card").className = busy ? "busy" : "";
+  $("go").disabled = busy;
+  if (label) $("go").textContent = label;
+}
+function play() {
+  if (!tg || !q.get("b") || !q.get("n")) return state(0, "Please open this page from the bot.", false);
+  if (!window.Adsgram) return state(0, "Ad service did not load. Check your internet and reopen.", false);
+  state(1, "Loading your ad…", true, "Please wait…");
+  try {
+    window.Adsgram.init({ blockId: q.get("b") }).show().then(function () {
+      state(3, "Done! Sending your reward…", true, "✅ Completed");
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+      tg.sendData(JSON.stringify({ ad: q.get("n") }));
+    }).catch(function (r) {
+      state(0, "Ad not completed: " + ((r && r.description) || "please try again."), false, "↻ Try Again");
+    });
+    state(2, "Watch until the end.", true);
+  } catch (e) {
+    state(0, "Could not start the ad. Check the Block ID.", false, "↻ Try Again");
+  }
+}
+$("go").onclick = play;
+if (q.get("b") && q.get("n")) play();
+</script>
+</body>
+</html>
