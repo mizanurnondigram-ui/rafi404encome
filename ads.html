@@ -83,7 +83,23 @@ function play() {
   }
 }
 $("go").onclick = play;
-if (q.get("b") && q.get("n")) play();
+if (q.get("b") && q.get("n")) {
+  play();
+} else {
+  // opened from the direct link: show a working start screen that leads to the bot
+  document.querySelector("#card p").textContent = "Earn coins inside our Telegram bot.";
+  document.querySelector(".stats").style.display = "none";
+  document.querySelector(".bar").style.display = "none";
+  $("s1").textContent = "1. Open bot";
+  $("s2").textContent = "2. Earn Coin";
+  $("s3").textContent = "3. Watch Ad";
+  $("go").textContent = "🚀 Open Bot";
+  $("msg").textContent = "In the bot, tap Earn Coin, then Watch Ad. You get coins after watching the full ad.";
+  $("go").onclick = function () {
+    var url = "https://t.me/codex_404_store_premium_bot?start=earn";
+    if (tg && tg.openTelegramLink) { tg.openTelegramLink(url); tg.close(); } else { location.href = url; }
+  };
+}
 </script>
 </body>
 </html>
