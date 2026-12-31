@@ -65,14 +65,15 @@ function state(step, text, busy, label) {
   if (label) $("go").textContent = label;
 }
 function play() {
-  if (!tg || !q.get("b") || !q.get("n")) return state(0, "Please open this page from the bot.", false);
+  if (!tg || !q.get("b") || !q.get("n") || !q.get("u")) return state(0, "Please open this page from the bot.", false);
   if (!window.Adsgram) return state(0, "Ad service did not load. Check your internet and reopen.", false);
   state(1, "Loading your ad…", true, "Please wait…");
   try {
     window.Adsgram.init({ blockId: q.get("b") }).show().then(function () {
       state(3, "Done! Sending your reward…", true, "✅ Completed");
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-      tg.sendData(JSON.stringify({ ad: q.get("n") }));
+      tg.openTelegramLink("https://t.me/" + q.get("u") + "?start=ad_" + q.get("n"));
+      setTimeout(function () { tg.close(); }, 600);
     }).catch(function (r) {
       state(0, "Ad not completed: " + ((r && r.description) || "please try again."), false, "↻ Try Again");
     });
